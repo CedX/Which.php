@@ -29,11 +29,11 @@
 		"php": ">=8.6.0",
 		"ext-mbstring": "*",
 		"ext-spl": "*",
-		"symfony/filesystem": "^8.1.13"
+		"symfony/filesystem": "^8.2.0"
 	},
 	"require-dev": {
 		"cedx/should": "^2026.11.0",
-		"phpstan/phpstan": "^2.3.7"
+		"phpstan/phpstan": "^2.4.0"
 	},
 	"support": {
 		"docs": "https://github.com/CedX/Which.php/tree/main/Documentation",
