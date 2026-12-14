@@ -21,7 +21,7 @@ class Finder {
 	 * @var string[]
 	 */
 	public array $paths {
-		set => array_map(preg_replace('/^"|"$/', "", ?), $value);
+		set => array_map(fn($path) => (string) preg_replace('/^"|"$/', "", $path), $value);
 	}
 
 	/**
@@ -66,11 +66,12 @@ class Finder {
 	 * @param string $file The path of the file to be checked.
 	 * @return bool `true` if the specified file is executable, otherwise `false`.
 	 */
-	public function isExecutable(string $file): bool {
-		$fileInfo = new \SplFileInfo($file);
+	public function isExecutable(string|\SplFileInfo $file): bool {
+		$fileInfo = $file instanceof \SplFileInfo ? $file : new \SplFileInfo($file);
 		if (!$fileInfo->isFile()) return false;
-		if (self::isWindows()) return in_array("." . mb_strtolower($fileInfo->getExtension()), $this->extensions);
-		return posix_access($fileInfo->getPathname(), POSIX_X_OK);
+		return self::isWindows()
+			? in_array("." . mb_strtolower($fileInfo->getExtension()), $this->extensions)
+			: posix_access($fileInfo->getPathname(), POSIX_X_OK);
 	}
 
 	/**
@@ -83,8 +84,8 @@ class Finder {
 		$basePath = (string) getcwd();
 		$extensions = self::isWindows() ? $this->extensions : [];
 		foreach (["", ...$extensions] as $extension) {
-			$resolvedPath = Path::makeAbsolute(Path::join($directory, "$command$extension"), $basePath);
-			if ($this->isExecutable($resolvedPath)) yield new \SplFileInfo(strtr($resolvedPath, ["/" => DIRECTORY_SEPARATOR]));
+			$resolvedPath = new \SplFileInfo(strtr(Path::makeAbsolute(Path::join($directory, "$command$extension"), $basePath), ["/" => DIRECTORY_SEPARATOR]));
+			if ($this->isExecutable($resolvedPath)) yield $resolvedPath;
 		}
 	}
 }
