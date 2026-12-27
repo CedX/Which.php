@@ -42,13 +42,13 @@ class ResultSetTests extends TestCase {
 
 		// It should return the path of the `Executable.cmd` file on Windows.
 		$executable = which("Executable", paths: $paths)->first;
-		if (Finder::isWindows()) $executable ?? "" |> Should::endWith("\\Resources\\Executable.cmd");
+		if (Finder::isWindows()) ($executable ?? "") |> Should::endWith("\\Resources\\Executable.cmd");
 		else $executable |> Should::beEmpty();
 
 		// It should return the path of the `Executable.sh` file on POSIX.
 		$executable = which("Executable.sh", paths: $paths)->first;
 		if (Finder::isWindows()) $executable |> Should::beEmpty();
-		else $executable ?? "" |> Should::endWith("/Resources/Executable.sh");
+		else ($executable ?? "") |> Should::endWith("/Resources/Executable.sh");
 
 		// It should return an empty string if the searched command is not executable or not found.
 		which("NotExecutable.sh", paths: $paths)->first |> Should::beEmpty();
